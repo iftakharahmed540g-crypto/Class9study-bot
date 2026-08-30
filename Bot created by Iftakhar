@@ -1,0 +1,339 @@
+
+
+# Telegram Study Bot for Google Colab
+
+
+import asyncio
+
+from telegram import Update
+
+from telegram.ext import (
+
+    Application,
+
+    CommandHandler,
+
+    ContextTypes,
+
+)
+
+
+# ==========================================
+
+# এখানে শুধু তোমার BotFather Token বসাবে
+
+# ==========================================
+
+TOKEN = "123738gajshsjskjsjsj"
+
+
+# Study information
+
+today_data = "আজকের পড়া এখনো দেওয়া হয়নি।"
+
+homework_data = "আজকের Homework এখনো দেওয়া হয়নি।"
+
+next_data = "পরের ক্লাসের তথ্য এখনো দেওয়া হয়নি।"
+
+
+routine_data = """📅 সাপ্তাহিক রুটিন
+
+
+শনিবার: পদার্থ /রসায়ন ৯:০০ AM
+
+রবিবার: পদার্থ /রসায়ন ২:০০PM
+
+মঙ্গলবার: পদার্থ /রসায়ন ২:০০PM
+
+শুক্রবার: পদার্থ /রসায়ন ৯:০০AM
+
+"""
+
+
+
+# =========================
+
+# /start
+
+# =========================
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    text = """📚 Class 9 Study Bot
+
+
+/today - আজকের পড়া
+
+/routine - সাপ্তাহিক রুটিন
+
+/homework - Homework
+
+/next - পরের ক্লাস
+
+
+Admin:
+
+/settoday - আজকের পড়া সেট
+
+/sethomework - Homework সেট
+
+/setnext - পরের ক্লাস সেট
+
+"""
+
+    await update.message.reply_text(text)
+
+
+
+# =========================
+
+# /today
+
+# =========================
+
+async def today(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(
+
+        "📖 আজকের পড়া:\n\n" + today_data
+
+    )
+
+
+
+# =========================
+
+# /routine
+
+# =========================
+
+async def routine(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(routine_data)
+
+
+
+# =========================
+
+# /homework
+
+# =========================
+
+async def homework(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(
+
+        "📝 Homework:\n\n" + homework_data
+
+    )
+
+
+
+# =========================
+
+# /next
+
+# =========================
+
+async def next_class(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(
+
+        "⏰ পরের ক্লাস:\n\n" + next_data
+
+    )
+
+
+
+# =========================
+
+# Admin check
+
+# =========================
+
+async def is_admin(update: Update):
+
+    if update.effective_chat.type == "private":
+
+        return True
+
+
+    member = await update.effective_chat.get_member(
+
+        update.effective_user.id
+
+    )
+
+
+    return member.status in ["administrator", "creator"]
+
+
+
+# =========================
+
+# /settoday
+
+# Example:
+
+# /settoday গণিত - অধ্যায় ৩
+
+# =========================
+
+async def settoday(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    global today_data
+
+
+    if not await is_admin(update):
+
+        await update.message.reply_text("❌ শুধু Admin এই command ব্যবহার করতে পারবে।")
+
+        return
+
+
+    if not context.args:
+
+        await update.message.reply_text(
+
+            "ব্যবহার করো:\n/settoday আজ গণিত অধ্যায় ৩ পড়ানো হয়েছে"
+
+        )
+
+        return
+
+
+    today_data = " ".join(context.args)
+
+
+    await update.message.reply_text(
+
+        "✅ আজকের পড়া আপডেট হয়েছে।"
+
+    )
+
+
+
+# =========================
+
+# /sethomework
+
+# =========================
+
+async def sethomework(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    global homework_data
+
+
+    if not await is_admin(update):
+
+        await update.message.reply_text("❌ শুধু Admin এই command ব্যবহার করতে পারবে।")
+
+        return
+
+
+    if not context.args:
+
+        await update.message.reply_text(
+
+            "ব্যবহার করো:\n/sethomework গণিত ৩.২ এর ১-১০"
+
+        )
+
+        return
+
+
+    homework_data = " ".join(context.args)
+
+
+    await update.message.reply_text(
+
+        "✅ Homework আপডেট হয়েছে।"
+
+    )
+
+
+
+# =========================
+
+# /setnext
+
+# =========================
+
+async def setnext(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    global next_data
+
+
+    if not await is_admin(update):
+
+        await update.message.reply_text("❌ শুধু Admin এই command ব্যবহার করতে পারবে।")
+
+        return
+
+
+    if not context.args:
+
+        await update.message.reply_text(
+
+            "ব্যবহার করো:\n/setnext মঙ্গলবার সন্ধ্যা ৭টায় বিজ্ঞান"
+
+        )
+
+        return
+
+
+    next_data = " ".join(context.args)
+
+
+    await update.message.reply_text(
+
+        "✅ পরের ক্লাস আপডেট হয়েছে।"
+
+    )
+
+
+
+# =========================
+
+# Start Bot
+
+# =========================
+
+async def main():
+
+
+    app = Application.builder().token(TOKEN).build()
+
+
+    app.add_handler(CommandHandler("start", start))
+
+    app.add_handler(CommandHandler("today", today))
+
+    app.add_handler(CommandHandler("routine", routine))
+
+    app.add_handler(CommandHandler("homework", homework))
+
+    app.add_handler(CommandHandler("next", next_class))
+
+
+    app.add_handler(CommandHandler("settoday", settoday))
+
+    app.add_handler(CommandHandler("sethomework", sethomework))
+
+    app.add_handler(CommandHandler("setnext", setnext))
+
+
+    print("🤖 Study Bot চালু হয়েছে!")
+
+
+    await app.initialize()
+
+    await app.start()
+
+    await app.updater.start_polling()
+
+
+    # Bot চালু রাখবে
+
+    await asyncio.Event().wait()
+
